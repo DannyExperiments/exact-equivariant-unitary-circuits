@@ -1,0 +1,3 @@
+'CoherentMove.active' does not depend on any axioms
+'CoherentMove.inactive' does not depend on any axioms
+'CoherentMove.undo' does not depend on any axioms

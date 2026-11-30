@@ -1,0 +1,1 @@
+752 exact route/return branch cases across 6 groups; all layer automorphisms checked.

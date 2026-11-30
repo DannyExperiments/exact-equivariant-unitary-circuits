@@ -1,0 +1,85 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\DeclareFontShape{OT1}{cmr}{bx}{n}{<5><6><7><8><9><10><10.95><12><14.4><17.28><20.74><24.88> cmbx10}{}
+\DeclareFontShape{OML}{cmm}{m}{it}{<5><6><7><8> cmmi8 <9> cmmi9 <10><10.95><12><14.4><17.28><20.74><24.88> cmmi10}{}
+\DeclareFontShape{OMS}{cmsy}{m}{n}{<5><6><7><8> cmsy8 <9> cmsy9 <10><10.95><12><14.4><17.28><20.74><24.88> cmsy10}{}
+\newtheorem{theorem}{Theorem}
+\raggedbottom
+\title{Exact symmetric implementation of equivariant qubit unitaries}
+\date{30 November 2026}
+\begin{document}
+\begin{abstract}Can any unitary commuting with a finite permutation group be realized by a circuit whose layers have that symmetry? A coherent group register routes arbitrary quantum data through symmetric copies of a circuit and returns every work qubit to zero.\end{abstract}
+\maketitle
+\section{Symmetry on the auxiliary wires}
+Let a finite group $\Gamma$ act by permutations on a finite register $X$
+of qubits. Write $R(g)$ for the corresponding permutation of tensor
+factors. Suppose $U$ is a unitary commuting with every $R(g)$. The
+question in \cite[Section 5]{source} asks for a circuit in which each
+layer of gates is itself invariant under an extension of the group to
+the workspace. In this model a layer comprises commuting gates;
+threshold flips and arbitrary one-qubit gates are available.
+\begin{theorem}
+If $U$ has an unrestricted exact circuit with $s$ one-qubit gates and
+CNOTs, it admits a clean, exactly equivariant implementation of size
+$O(|\Gamma|(|X|+s+1))$, depth $O(s+1)$ and workspace
+$O(|\Gamma|(|X|+1))$. In particular such an implementation always exists.
+\end{theorem}
+Use one flag $f_g$ and one block $b_{g,x}$ per group element, with
+$h:f_g\mapsto f_{hg}$, $b_{g,x}\mapsto b_{hg,x}$, and active wires
+$a_x\mapsto a_{hx}$. The inner block coordinate is fixed. Additional
+scratch for phase flips is fixed.
+\section{An exact symmetric reference}
+Weight-one state preparation is a special case of Lemma 11 in the
+authors' full version (arXiv:2501.01214v2). We give the implementation
+to fix its phase exactly. Let $m=|\Gamma|$ and choose $p$ so that $mp(1-p)^{m-1}=1/4$.
+For $m\ge2$ the value at $1/m$ exceeds $1/4$ and at zero it vanishes;
+for $m=1$ take $1/4$. Apply identical flag rotations to produce
+a product state $v$. Its component along the normalized weight-one
+state $W$ is $W/2$. Flip the sign on weight one and then reflect about
+$v$. The overlap of the intermediate state with $v$ is $1/2$, so
+the result is exactly $W$. A clean equality flip into scratch, a phase
+and uncomputation implement the weight test; conjugating a weight-zero
+reflection by the preparation implements the other reflection. Scalar
+signs can be corrected by a fixed one-qubit scalar gate. These operations
+are invariant under all flag permutations. An equality flip at weight
+one can be implemented by two threshold flips at weights one and two.
+A phase on the all-zero state followed by a scalar sign implements
+the desired positive reflection. An empty active register also poses no
+problem: a scalar unitary can be applied on one fixed scratch qubit.
+\section{Moving the data and erasing the reference}
+For each $(g,x)$ apply the following two Toffoli layers in order:
+\[
+ (f_g,a_{gx})\longrightarrow b_{g,x},
+ \qquad (f_g,b_{g,x})\longrightarrow a_{gx}.
+\]
+No target is a control in the same layer. Multiple XORs to a common
+target therefore commute on the full Hilbert space. Relabeling by $h$
+permutes the gates via $(g,x)\mapsto(hg,x)$. On flag branch $e_g$
+with zero-initialized blocks, the first layer writes the relabeled input
+into block $g$; the second clears all active data. By linearity the
+block now holds $R(g)^{-1}\psi$, also for inputs entangled with a reference.
+Run the fixed circuit for $U$ in every block controlled by its flag.
+A controlled CNOT is a Toffoli. To control a general $2$-by-$2$ unitary,
+diagonalize it on the target: the resulting phases use a flag phase
+and a phase on the joint bit $ct$, implemented using
+$2ct=c+t-(c\mathbin{\rm XOR}t)$. This retains all phases exactly.
+The operations in different blocks are disjoint copies of each step.
+Reverse the routing. On the active wires the output is now
+$R(g)UR(g)^{-1}\psi=U\psi$ on every branch. The blocks return to zero;
+the decoupled flag state is exactly $W$, so inverse preparation clears
+it. Counting the two routing layers and the parallel controlled copies
+gives the claimed bounds. Exact unrestricted synthesis is standard
+\cite{barenco}. The larger quantitative supplement for the full symmetric
+group has separate hypotheses and estimates.
+
+\section*{Verification and disclosure}
+The proof and prior-work comparison were reviewed internally with AI assistance.
+The accompanying Lean file verifies reversibility of the two controlled XOR updates. The finite checks are diagnostics.
+The paper has not undergone external peer review.
+\bibliographystyle{amsplain}
+\bibliography{references}
+\end{document}

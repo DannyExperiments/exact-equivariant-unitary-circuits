@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Use this metadata to cite the release."
+title: "Exact symmetric implementation of equivariant qubit unitaries"
+type: software
+authors:
+  - name: DannyExperiments
+repository-code: "https://github.com/DannyExperiments/exact-equivariant-unitary-circuits"
+preferred-citation:
+  type: article
+  title: "Exact symmetric implementation of equivariant qubit unitaries"
+  authors:
+    - name: DannyExperiments

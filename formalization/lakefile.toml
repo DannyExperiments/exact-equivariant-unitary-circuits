@@ -1,0 +1,5 @@
+name = "exact_equivariant_unitary_circuits"
+version = "1.0.0"
+defaultTargets = ["Supporting"]
+[[lean_lib]]
+name = "Supporting"
